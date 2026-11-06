@@ -41,6 +41,20 @@ SRC_URI:append:k1 = " \
             file://bootcommand.cfg \
             "
 
+# K3 support is only on main (v2027.01 cycle).
+PV:k3-mainline = "2027.01-rc3+git"
+SRCREV:k3-mainline = "3257d2b37be49c8570b31c0f56adfef15671f76b"
+SRC_URI:k3-mainline = " \
+            git://git.u-boot-project.org/u-boot/u-boot.git;protocol=https;branch=main \
+            file://0001-Add-support-for-OpenSSL-Provider-API.patch \
+            file://0001-clk-spacemit-k3-add-UFS-reference-clock.patch \
+            file://0002-ufs-add-a-power-mode-change-notify-hook.patch \
+            file://0003-ufs-unipro-add-HS-gear-sync-length-PHY-adapter-attri.patch \
+            file://0004-ufs-add-SpacemiT-K3-UFS-host-controller-driver.patch \
+            file://0005-riscv-dts-spacemit-k3-add-UFS-host-controller-to-Pic.patch \
+            file://0006-configs-spacemit-k3-enable-UFS-support.patch \
+            "
+
 # Upstream U-Boot patches for the Milk-V Duo boards. duos uses the vendor fork,
 # see u-boot-milkv-duo_2021.10.bb.
 SRC_URI:append:milkv-duo-common = "file://0001-board-sophgo-milkv_duo-add-environment-for-standard-.patch \
@@ -105,6 +119,10 @@ do_compile:prepend:k1() {
     export OPENSBI=${DEPLOY_DIR_IMAGE}/fw_dynamic.bin
 }
 
+do_compile:prepend:k3-mainline() {
+    export OPENSBI=${DEPLOY_DIR_IMAGE}/fw_dynamic.bin
+}
+
 do_compile:prepend:orangepi-rv() {
     export OPENSBI=${DEPLOY_DIR_IMAGE}/fw_dynamic.bin
 }
@@ -138,6 +156,10 @@ do_deploy:append:k1() {
     install -m 644 ${B}/u-boot.itb ${DEPLOYDIR}/
     install -m 644 ${B}/u-boot-nodtb.bin ${DEPLOYDIR}/
     install -m 644 ${B}/u-boot.dtb ${DEPLOYDIR}/
+}
+
+do_deploy:append:k3-mainline() {
+    install -m 644 ${B}/u-boot.itb ${DEPLOYDIR}/
 }
 
 do_deploy:append:milkv-duo-common() {

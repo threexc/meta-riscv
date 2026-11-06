@@ -1,0 +1,99 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Julien Stephan <jstephan@baylibre.com>
+Date: Fri, 4 Dec 2026 16:34:40 +0100
+Subject: [PATCH 2/6] ufs: add a power mode change notify hook
+
+Some host controllers need vendor specific configuration around the
+power mode change, e.g. to tune the PHY before switching to HS mode
+and to wait for its PLL to relock afterwards.
+
+Add a pwr_change_notify() op, mirroring the Linux UFS core, called
+with PRE_CHANGE before the PA attributes are programmed and with
+POST_CHANGE once the UIC power mode change succeeded.
+
+Unlike Linux, which ignores the POST_CHANGE return value, an error
+from either call fails the power mode change. Linux keeps the link
+under runtime error handling and can recover later, while U-Boot
+configures the power mode once at probe: if the host could not
+complete its post change sequence (e.g. the PHY PLL did not relock),
+the link is unusable and it is better to fail the probe right away
+than on the first transfer.
+
+Signed-off-by: Julien Stephan <jstephan@baylibre.com>
+Upstream-Status: Pending [preview series "Add UFS support for the SpacemiT K3 Pico-ITX", 20261204-k3-pico-itx-add-ufs-support-v1-0-468b5b6502db@baylibre.com]
+---
+ drivers/ufs/ufs-uclass.c | 16 +++++++++++++++-
+ drivers/ufs/ufs.h        | 13 +++++++++++++
+ 2 files changed, 28 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/ufs/ufs-uclass.c b/drivers/ufs/ufs-uclass.c
+index 2ca4fb2a020..e69afb91e3a 100644
+--- a/drivers/ufs/ufs-uclass.c
++++ b/drivers/ufs/ufs-uclass.c
+@@ -2031,6 +2031,13 @@ static int ufshcd_change_power_mode(struct ufs_hba *hba,
+ 		return 0;
+ 	}
+ 
++	ret = ufshcd_ops_pwr_change_notify(hba, PRE_CHANGE, pwr_mode);
++	if (ret) {
++		dev_err(hba->dev, "%s: pre power mode change notify failed %d\n",
++			__func__, ret);
++		return ret;
++	}
++
+ 	/*
+ 	 * Configure attributes for power mode change with below.
+ 	 * - PA_RXGEAR, PA_ACTIVERXDATALANES, PA_RXTERMINATION,
+@@ -2070,10 +2077,17 @@ static int ufshcd_change_power_mode(struct ufs_hba *hba,
+ 		return ret;
+ 	}
+ 
++	ret = ufshcd_ops_pwr_change_notify(hba, POST_CHANGE, pwr_mode);
++	if (ret) {
++		dev_err(hba->dev, "%s: post power mode change notify failed %d\n",
++			__func__, ret);
++		return ret;
++	}
++
+ 	/* Copy new Power Mode to power info */
+ 	memcpy(&hba->pwr_info, pwr_mode, sizeof(struct ufs_pa_layer_attr));
+ 
+-	return ret;
++	return 0;
+ }
+ 
+ /**
+diff --git a/drivers/ufs/ufs.h b/drivers/ufs/ufs.h
+index 9f55735602b..e303eef5237 100644
+--- a/drivers/ufs/ufs.h
++++ b/drivers/ufs/ufs.h
+@@ -529,6 +529,9 @@ struct ufs_hba_ops {
+ 				 enum ufs_notify_change_status);
+ 	int (*link_startup_notify)(struct ufs_hba *hba,
+ 				   enum ufs_notify_change_status);
++	int (*pwr_change_notify)(struct ufs_hba *hba,
++				 enum ufs_notify_change_status status,
++				 struct ufs_pa_layer_attr *pwr_mode);
+ 	int (*phy_initialization)(struct ufs_hba *hba);
+ 	int (*device_reset)(struct ufs_hba *hba);
+ };
+@@ -759,6 +762,16 @@ static inline int ufshcd_ops_link_startup_notify(struct ufs_hba *hba,
+ 	return 0;
+ }
+ 
++static inline int ufshcd_ops_pwr_change_notify(struct ufs_hba *hba,
++					       enum ufs_notify_change_status status,
++					       struct ufs_pa_layer_attr *pwr_mode)
++{
++	if (hba->ops && hba->ops->pwr_change_notify)
++		return hba->ops->pwr_change_notify(hba, status, pwr_mode);
++
++	return 0;
++}
++
+ static inline int ufshcd_ops_phy_initialization(struct ufs_hba *hba)
+ {
+ 	if (hba->ops && hba->ops->phy_initialization)
+-- 
+2.39.5
+

@@ -1,0 +1,94 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Julien Stephan <jstephan@baylibre.com>
+Date: Fri, 4 Dec 2026 16:34:43 +0100
+Subject: [PATCH 5/6] riscv: dts: spacemit: k3: add UFS host controller to
+ Pico-ITX
+
+The UFS host controller node is not in the upstream k3.dtsi yet. Copy
+it verbatim from the pending Linux DT patch into a U-Boot specific
+dtsi, and enable it on the Pico-ITX board.
+
+The dtsi is included from the board -u-boot.dtsi as those are pulled
+in before CONFIG_DEVICE_TREE_INCLUDES. Drop it once the node lands in
+dts/upstream.
+
+Link: https://patch.msgid.link/20261203-08-k3-ufs-add-dts-v6-1-8e0fe7290c6c@kernel.org
+Signed-off-by: Julien Stephan <jstephan@baylibre.com>
+Upstream-Status: Pending [preview series "Add UFS support for the SpacemiT K3 Pico-ITX", 20261204-k3-pico-itx-add-ufs-support-v1-0-468b5b6502db@baylibre.com]
+---
+ arch/riscv/dts/k3-pico-itx-u-boot.dtsi |  6 +++++
+ arch/riscv/dts/spacemit-k3-ufshc.dtsi  | 34 ++++++++++++++++++++++++++
+ board/spacemit/k3/MAINTAINERS          |  1 +
+ 3 files changed, 41 insertions(+)
+ create mode 100644 arch/riscv/dts/spacemit-k3-ufshc.dtsi
+
+diff --git a/arch/riscv/dts/k3-pico-itx-u-boot.dtsi b/arch/riscv/dts/k3-pico-itx-u-boot.dtsi
+index 8995d5e137e..615ab4fc326 100644
+--- a/arch/riscv/dts/k3-pico-itx-u-boot.dtsi
++++ b/arch/riscv/dts/k3-pico-itx-u-boot.dtsi
+@@ -3,7 +3,13 @@
+  * Copyright (c) 2026 E Shattow <e@freeshell.de>
+  */
+ 
++#include "spacemit-k3-ufshc.dtsi"
++
+ /* https://lore.kernel.org/linux-riscv/20261115195112.32120-3-e@freeshell.de/
+  * riscv: dts: spacemit: k3: use pico-itx 8gb memory configuration
+  */
+ / { memory@100000000 { reg = <0x1 0x00000000 0x2 0x00000000>; }; };
++
++&ufshc {
++	status = "okay";
++};
+diff --git a/arch/riscv/dts/spacemit-k3-ufshc.dtsi b/arch/riscv/dts/spacemit-k3-ufshc.dtsi
+new file mode 100644
+index 00000000000..3576876b372
+--- /dev/null
++++ b/arch/riscv/dts/spacemit-k3-ufshc.dtsi
+@@ -0,0 +1,34 @@
++// SPDX-License-Identifier: GPL-2.0-only OR MIT
++/*
++ * SpacemiT K3 UFS host controller.
++ *
++ * Copyright (c) 2026 SpacemiT (Hangzhou) Technology Co. Ltd
++ *
++ * Not part of the upstream k3.dtsi yet. Copied verbatim from the Linux patch
++ * "riscv: dts: spacemit: k3: Add UFS support" (v6), drop this file once the
++ * node lands in dts/upstream.
++ */
++
++&soc {
++	ufshc: ufshc@c0e00000 {
++		compatible = "spacemit,k3-ufshc";
++		reg = <0x0 0xc0e00000 0x0 0x40000>;
++		clocks = <&syscon_apmu CLK_APMU_UFS_ACLK>,
++			 <&syscon_apmu CLK_APMU_UFS_REFCLK>;
++		clock-names = "axi", "ref_clk";
++		resets = <&syscon_apmu RESET_APMU_UFS_ACLK>;
++		interrupts = <135 IRQ_TYPE_LEVEL_HIGH>;
++		lanes-per-direction = <2>;
++		operating-points-v2 = <&ufs_opp_table>;
++		status = "disabled";
++
++		ufs_opp_table: opp-table {
++			compatible = "operating-points-v2";
++
++			opp-1 {
++				opp-hz = /bits/ 64 <491520000>,
++					 /bits/ 64 <19200000>;
++			};
++		};
++	};
++};
+diff --git a/board/spacemit/k3/MAINTAINERS b/board/spacemit/k3/MAINTAINERS
+index c37ca985b46..f144d73edf2 100644
+--- a/board/spacemit/k3/MAINTAINERS
++++ b/board/spacemit/k3/MAINTAINERS
+@@ -7,3 +7,4 @@ F:	configs/spacemit_k3_defconfig
+ F:	include/configs/spacemit-k3.h
+ F:	arch/riscv/dts/spacemit-k3-binman.dtsi
+ F:	arch/riscv/dts/spacemit-k3-u-boot.dtsi
++F:	arch/riscv/dts/spacemit-k3-ufshc.dtsi
+-- 
+2.39.5
+

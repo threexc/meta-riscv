@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Julien Stephan <jstephan@baylibre.com>
+Date: Fri, 4 Dec 2026 16:34:41 +0100
+Subject: [PATCH 3/6] ufs: unipro: add HS gear sync length PHY adapter
+ attributes
+
+Add the PA_TXHSG1SYNCLENGTH, PA_TXHSG2SYNCLENGTH and
+PA_TXHSG3SYNCLENGTH attributes, as defined in the Linux unipro.h, for
+use by host controller drivers.
+
+Signed-off-by: Julien Stephan <jstephan@baylibre.com>
+Upstream-Status: Pending [preview series "Add UFS support for the SpacemiT K3 Pico-ITX", 20261204-k3-pico-itx-add-ufs-support-v1-0-468b5b6502db@baylibre.com]
+---
+ drivers/ufs/unipro.h | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/drivers/ufs/unipro.h b/drivers/ufs/unipro.h
+index bde1490397c..6e6db972a10 100644
+--- a/drivers/ufs/unipro.h
++++ b/drivers/ufs/unipro.h
+@@ -106,6 +106,9 @@
+ #define PA_TXLINKSTARTUPHS	0x1544
+ #define PA_AVAILRXDATALANES	0x1540
+ #define PA_MINRXTRAILINGCLOCKS	0x1543
++#define PA_TXHSG1SYNCLENGTH	0x1552
++#define PA_TXHSG2SYNCLENGTH	0x1554
++#define PA_TXHSG3SYNCLENGTH	0x1556
+ #define PA_LOCAL_TX_LCC_ENABLE	0x155E
+ #define PA_ACTIVETXDATALANES	0x1560
+ #define PA_CONNECTEDTXDATALANES	0x1561
+-- 
+2.39.5
+

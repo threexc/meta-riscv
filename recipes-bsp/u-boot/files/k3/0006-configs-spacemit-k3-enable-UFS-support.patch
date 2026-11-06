@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Julien Stephan <jstephan@baylibre.com>
+Date: Fri, 4 Dec 2026 16:34:44 +0100
+Subject: [PATCH 6/6] configs: spacemit: k3: enable UFS support
+
+Enable SCSI, the UFS core, the SpacemiT K3 UFS host controller driver
+and the ufs command, so the Pico-ITX UFS storage can be used.
+
+Signed-off-by: Julien Stephan <jstephan@baylibre.com>
+Upstream-Status: Pending [preview series "Add UFS support for the SpacemiT K3 Pico-ITX", 20261204-k3-pico-itx-add-ufs-support-v1-0-468b5b6502db@baylibre.com]
+---
+ configs/spacemit_k3_defconfig | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/configs/spacemit_k3_defconfig b/configs/spacemit_k3_defconfig
+index 9bf582564d0..6b8e80325a1 100644
+--- a/configs/spacemit_k3_defconfig
++++ b/configs/spacemit_k3_defconfig
+@@ -27,6 +27,7 @@ CONFIG_CMD_TLV_EEPROM=y
+ CONFIG_CMD_GPIO=y
+ CONFIG_CMD_I2C=y
+ CONFIG_CMD_MTD=y
++CONFIG_CMD_UFS=y
+ CONFIG_CMD_DNS=y
+ CONFIG_CMD_WGET=y
+ CONFIG_CMD_PMIC=y
+@@ -62,6 +63,7 @@ CONFIG_PMIC_SPACEMIT_P1=y
+ CONFIG_DM_REGULATOR=y
+ CONFIG_DM_REGULATOR_FIXED=y
+ CONFIG_DM_REGULATOR_SPACEMIT_P1=y
++CONFIG_SCSI=y
+ CONFIG_DEBUG_UART_NS16550=y
+ CONFIG_DEBUG_UART_SHIFT=2
+ CONFIG_DEBUG_UART_ANNOUNCE=y
+@@ -70,3 +72,5 @@ CONFIG_SYS_NS16550_MEM32=y
+ CONFIG_SPI=y
+ CONFIG_FSL_QSPI=y
+ CONFIG_TIMER_EARLY=y
++CONFIG_UFS=y
++CONFIG_UFS_SPACEMIT=y
+-- 
+2.39.5
+
