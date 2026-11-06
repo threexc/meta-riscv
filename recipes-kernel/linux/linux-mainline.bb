@@ -12,6 +12,10 @@ LINUX_VERSION                       ?= "7.3.7"
 BRANCH                              ?= "linux-7.3.y"
 SRCREV                              ?= "c75c928bb4af01748aa107d9fb254e7ac79c49a9"
 
+LINUX_VERSION:k3-pico-itx-mainline  ?= "7.4-rc5"
+BRANCH:k3-pico-itx-mainline         ?= "master"
+SRCREV:k3-pico-itx-mainline         ?= "fe6ff8d5d675c01793b9f051d16055dd4aa75244"
+
 # --- DEPENDS ---
 DEPENDS:append:k1                    = " u-boot-tools-native"
 DEPENDS:append:eswin-ebc77-mainline  = " u-boot-mkimage-native dtc-native"
@@ -31,12 +35,9 @@ SRC_URI:append:k1 = " \
 "
 
 SRC_URI:append:k3 = " \
-        file://0002-riscv-dts-spacemit-k3-add-USB3-B-and-C-controllers-f.patch \
-        file://0003-riscv-dts-spacemit-k3-add-rfkill-node-for-Bluetooth-.patch \
-        file://0004-riscv-dts-spacemit-k3-add-rfkill-node-for-WLAN-on-th.patch \
-        file://0013-riscv-dts-spacemit-k3-Add-UFS-support.patch \
-        file://0014-scsi-ufs-spacemit-dt-bindings-Add-UFS-controller-for.patch \
-        file://0015-scsi-ufs-spacemit-k3-Add-UFS-Host-Controller-driver.patch \
+        file://0001-riscv-dts-spacemit-k3-Add-UFS-support.patch \
+        file://0002-scsi-ufs-spacemit-dt-bindings-Add-UFS-controller-for.patch \
+        file://0003-scsi-ufs-spacemit-k3-Add-UFS-Host-Controller-driver.patch \
         file://k3.cfg \
 "
 

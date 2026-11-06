@@ -1,8 +1,8 @@
-From e97400d1218df379aac86b8f2fa7b0066a080cf2 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Yixun Lan <dlan@kernel.org>
-Date: Fri, 2 Oct 2026 03:10:10 +0000
-Subject: [PATCH 2/3] scsi: ufs: spacemit: dt-bindings: Add UFS controller for
- K3 SoC
+Date: Thu, 03 Dec 2026 12:23:52 +0000
+Subject: [PATCH 2/3] scsi: ufs: spacemit: dt-bindings: Add UFS controller
+ for K3 SoC
 
 Document the compatible for UFS (Universal Flash Storage) Host Controller
 which found in SpacemiT K3 SoC chip. Its features are listed below:
@@ -16,16 +16,15 @@ which found in SpacemiT K3 SoC chip. Its features are listed below:
 Reviewed-by: Krzysztof Kozlowski <krzysztof.kozlowski@oss.qualcomm.com>
 Signed-off-by: Yixun Lan <dlan@kernel.org>
 
-Upstream-Status: Submitted [https://lore.kernel.org/spacemit/20261002-08-k3-ufs-support-v7-1-bb39007ff9ae@kernel.org/]
+Upstream-Status: Submitted [https://lore.kernel.org/linux-riscv/20261203-08-k3-ufs-support-v10-1-d7120b1be330@kernel.org/]
 Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
 ---
- .../bindings/ufs/spacemit,k3-ufshc.yaml       | 56 +++++++++++++++++++
+ .../devicetree/bindings/ufs/spacemit,k3-ufshc.yaml | 56 ++++++++++++++++++++++
  1 file changed, 56 insertions(+)
- create mode 100644 Documentation/devicetree/bindings/ufs/spacemit,k3-ufshc.yaml
 
 diff --git a/Documentation/devicetree/bindings/ufs/spacemit,k3-ufshc.yaml b/Documentation/devicetree/bindings/ufs/spacemit,k3-ufshc.yaml
 new file mode 100644
-index 000000000000..8512a81f1cc7
+index 000000000000..2d1b066b4187
 --- /dev/null
 +++ b/Documentation/devicetree/bindings/ufs/spacemit,k3-ufshc.yaml
 @@ -0,0 +1,56 @@
@@ -53,7 +52,7 @@ index 000000000000..8512a81f1cc7
 +  clock-names:
 +    items:
 +      - const: axi
-+      - const: ref
++      - const: ref_clk
 +
 +  resets:
 +    maxItems: 1
@@ -80,11 +79,12 @@ index 000000000000..8512a81f1cc7
 +        reg = <0xc0e00000 0x40000>;
 +        clocks = <&syscon_apmu CLK_APMU_UFS_ACLK>,
 +                 <&syscon_apmu CLK_APMU_UFS_REFCLK>;
-+        clock-names = "axi", "ref";
++        clock-names = "axi", "ref_clk";
 +        resets = <&syscon_apmu RESET_APMU_UFS_ACLK>;
 +        interrupts = <135 IRQ_TYPE_LEVEL_HIGH>;
 +        lanes-per-direction = <2>;
 +    };
+
 -- 
 2.56.0
 
