@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Trevor Gamblin <tgamblin@baylibre.com>
+Date: Thu, 3 Dec 2026 16:43:16 +0000
+Subject: [PATCH] hw/ufs/spacemit-k3: Report 2 UFS lanes to the guest
+
+The K3 device tree sets lanes-per-direction = <2> for the UFS
+controller, and Linux fails to probe it if the controller reports a
+different lane count:
+
+  ufshcd-spacemit c0e00000.ufshc: Tx lane mismatch [config,reported] [2,1]
+
+Set the sysbus-ufs "num-lanes" property added in "hw/ufs: Make num
+rx/tx lanes reported to the guest configurable" to 2. This is the
+machine change described in the cover letter of that series, which is
+not part of the spacemit-k3 v2 series.
+
+Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
+
+Upstream-Status: Submitted [machine change from the cover letter of
+ https://lore.kernel.org/qemu-devel/20261129-ufs_fixes-v1-0-cd67a74b1ae3@oss.tenstorrent.com/]
+---
+ hw/ufs/spacemit_k3_ufs.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/hw/ufs/spacemit_k3_ufs.c b/hw/ufs/spacemit_k3_ufs.c
+index 03a631e45f..addca022bb 100644
+--- a/hw/ufs/spacemit_k3_ufs.c
++++ b/hw/ufs/spacemit_k3_ufs.c
+@@ -64,6 +64,7 @@ static void spacemit_k3_ufs_realize(DeviceState *dev, Error **errp)
+                        K3_UFS_VENDOR_BASE + K3_UFS_VENDOR_SIZE);
+     sysbus_init_mmio(sbd, &s->container);
+ 
++    qdev_prop_set_uint8(DEVICE(&s->ufs), "num-lanes", 2);
+     sysbus_realize(ufs_sbd, errp);
+     memory_region_add_subregion(&s->container, 0,
+                                 sysbus_mmio_get_region(ufs_sbd, 0));
+-- 
+2.39.5
+

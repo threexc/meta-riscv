@@ -1,0 +1,131 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Anirudh Srinivasan <asrinivasan@oss.tenstorrent.com>
+Date: Sun, 29 Nov 2026 21:00:34 -0600
+Subject: [PATCH] hw/ufs: Make num rx/tx lanes reported to the guest
+ configurable
+
+Some SoCs have UFS controllers that support more than 1 Tx/Rx
+lane. A property in the DT node for the UFS controller
+"lanes-per-direction" specifies the value, and Linux checks value
+against what the controller returns. This check errors out in QEMU
+because the UFS implementation always returns 1.
+
+[    1.644609] scsi host0: ufshcd
+[    1.656590] ufshcd-spacemit c0e00000.ufshc: Tx lane mismatch [config,reported] [2,1]
+[    1.657073] ufshcd-spacemit c0e00000.ufshc: link startup failed -67
+[    1.660505] ufshcd-spacemit c0e00000.ufshc: error -ENOLINK: Initialization failed with error -67
+[    1.661176] ufshcd-spacemit c0e00000.ufshc: probe with driver ufshcd-spacemit failed with error -67
+
+Add a "num-lanes" qdev property to the ufs controller to make this value
+configurable.
+
+Signed-off-by: Anirudh Srinivasan <asrinivasan@oss.tenstorrent.com>
+
+Upstream-Status: Submitted [https://lore.kernel.org/qemu-devel/20261129-ufs_fixes-v1-1-cd67a74b1ae3@oss.tenstorrent.com/]
+
+[tgamblin: backport to QEMU 11.1.3: drop the docs/system/devices/ufs.rst
+ hunk and resolve context conflicts with the fault injection properties,
+ neither of which 11.1.3 has]
+Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
+---
+ hw/ufs/ufs-pci.c    |  1 +
+ hw/ufs/ufs-sysbus.c |  1 +
+ hw/ufs/ufs.c        | 17 ++++++++++++-----
+ hw/ufs/ufs.h        |  1 +
+ 4 files changed, 15 insertions(+), 5 deletions(-)
+
+diff --git a/hw/ufs/ufs-pci.c b/hw/ufs/ufs-pci.c
+index 8abd7d98e3..8c05902c22 100644
+--- a/hw/ufs/ufs-pci.c
++++ b/hw/ufs/ufs-pci.c
+@@ -72,6 +72,7 @@ static const Property ufs_pci_props[] = {
+                        0x400),
+     DEFINE_PROP_UINT32("wb-min-size", UfsPciState, ufs.params.wb_min_size,
+                        0x100),
++    DEFINE_PROP_UINT8("num-lanes", UfsPciState, ufs.params.num_lanes, 1),
+ };
+ 
+ static const VMStateDescription ufs_pci_vmstate = {
+diff --git a/hw/ufs/ufs-sysbus.c b/hw/ufs/ufs-sysbus.c
+index 84de2e95ac..277fd1e89d 100644
+--- a/hw/ufs/ufs-sysbus.c
++++ b/hw/ufs/ufs-sysbus.c
+@@ -45,6 +45,7 @@ static const Property ufs_sysbus_props[] = {
+                        0x400),
+     DEFINE_PROP_UINT32("wb-min-size", SysbusUfsState, ufs.params.wb_min_size,
+                        0x100),
++    DEFINE_PROP_UINT8("num-lanes", SysbusUfsState, ufs.params.num_lanes, 1),
+ };
+ 
+ static const VMStateDescription ufs_sysbus_vmstate = {
+diff --git a/hw/ufs/ufs.c b/hw/ufs/ufs.c
+index 160a4ac4f3..afbc8788f3 100644
+--- a/hw/ufs/ufs.c
++++ b/hw/ufs/ufs.c
+@@ -25,6 +25,7 @@
+ #define UFS_MAX_NUTRS 32
+ #define UFS_MAX_NUTMRS 8
+ #define UFS_MCQ_QCFGPTR 2
++#define UFS_MAX_NUM_LANES 2
+ 
+ /* Each value represents the temperature in celsius as (value - 80) */
+ #define UFS_TEMPERATURE 120
+@@ -353,17 +354,17 @@ static void ufs_process_db(UfsHc *u, uint32_t val)
+ }
+ 
+ /*
+- * Return canned PA layer attribute values. The emulated link has no PHY,
+- * so these are purely declarative: a single lane in HS-Gear 4, FAST_MODE.
++ * Return canned PA layer attribute values. The emulated link has no PHY, so
++ * these are purely declarative: u->params.num_lanes in HS-Gear 4, FAST_MODE.
+  */
+-static uint32_t ufs_uic_dme_get_value(uint16_t attr_id)
++static uint32_t ufs_uic_dme_get_value(UfsHc *u, uint16_t attr_id)
+ {
+     switch (attr_id) {
+     case UFS_ATTR_PA_AVAILTXDATALANES:
+     case UFS_ATTR_PA_AVAILRXDATALANES:
+     case UFS_ATTR_PA_CONNECTEDTXDATALANES:
+     case UFS_ATTR_PA_CONNECTEDRXDATALANES:
+-        return 1;
++        return u->params.num_lanes;
+     case UFS_ATTR_PA_MAXRXHSGEAR:
+     case UFS_ATTR_PA_MAXRXPWMGEAR:
+         return 4;
+@@ -394,7 +395,7 @@ static void ufs_process_uiccmd(UfsHc *u, uint32_t val)
+     case UFS_UIC_CMD_DME_GET:
+     case UFS_UIC_CMD_DME_PEER_GET:
+         attr_id = (u->reg.ucmdarg1 >> 16) & 0xFFFF;
+-        u->reg.ucmdarg3 = ufs_uic_dme_get_value(attr_id);
++        u->reg.ucmdarg3 = ufs_uic_dme_get_value(u, attr_id);
+         u->reg.ucmdarg2 = UFS_UIC_CMD_RESULT_SUCCESS;
+         break;
+     case UFS_UIC_CMD_DME_SET:
+@@ -2474,6 +2475,12 @@ static bool ufs_check_constraints(UfsHc *u, Error **errp)
+         return false;
+     }
+ 
++    if (u->params.num_lanes > UFS_MAX_NUM_LANES) {
++        error_setg(errp, "num-lanes must be less than or equal to %d",
++                   UFS_MAX_NUM_LANES);
++        return false;
++    }
++
+     return true;
+ }
+ 
+diff --git a/hw/ufs/ufs.h b/hw/ufs/ufs.h
+index aa8361d93d..c7e053c07c 100644
+--- a/hw/ufs/ufs.h
++++ b/hw/ufs/ufs.h
+@@ -96,6 +96,7 @@ typedef struct UfsParams {
+     uint8_t mcq_maxq; /* MCQ Maximum number of Queues */
+     uint32_t wb_max_size; /* WB Maximum allocation units */
+     uint32_t wb_min_size; /* WB Minimum allocation units */
++    uint8_t num_lanes; /* Num Tx/Rx lanes reported to the host */
+ } UfsParams;
+ 
+ /*
+-- 
+2.39.5
+
