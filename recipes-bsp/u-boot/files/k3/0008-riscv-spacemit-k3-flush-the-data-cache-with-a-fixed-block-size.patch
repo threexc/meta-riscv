@@ -1,0 +1,77 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Trevor Gamblin <tgamblin@baylibre.com>
+Date: Tue, 10 Nov 2026 15:04:43 +0000
+Subject: [PATCH] riscv: spacemit: k3: flush the data cache with a fixed block
+ size
+
+The generic RISC-V cache code takes its Zicbom block size from the CPU
+devicetree node. On K3 it ends up 0, so flush_dcache_range() and
+invalidate_dcache_range() do nothing. Ethernet DMA then never sees the
+descriptors U-Boot writes: nothing is sent, received frames stay in the
+MAC's FIFO, and dhcp times out.
+
+Provide K3 versions that use the 64-byte block size the K3 devicetree
+gives for every hart.
+
+Upstream-Status: Pending [workaround; why the generic code ends up with 0 is not yet known]
+Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
+---
+ arch/riscv/cpu/k3/Makefile |  1 +
+ arch/riscv/cpu/k3/cache.c  | 39 ++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 40 insertions(+)
+ create mode 100644 arch/riscv/cpu/k3/cache.c
+
+diff --git a/arch/riscv/cpu/k3/Makefile b/arch/riscv/cpu/k3/Makefile
+index fba4e4b0..60ca9b26 100644
+--- a/arch/riscv/cpu/k3/Makefile
++++ b/arch/riscv/cpu/k3/Makefile
+@@ -3,3 +3,4 @@
+ # Copyright (C) 2026 Yixun Lan <dlan@kernel.org>
+ 
+ obj-y += dram.o
++obj-y += cache.o
+diff --git a/arch/riscv/cpu/k3/cache.c b/arch/riscv/cpu/k3/cache.c
+new file mode 100644
+index 00000000..756cd4d6
+--- /dev/null
++++ b/arch/riscv/cpu/k3/cache.c
+@@ -0,0 +1,39 @@
++// SPDX-License-Identifier: GPL-2.0+
++/*
++ * SpacemiT K3 data cache maintenance with a fixed Zicbom block size.
++ *
++ * The generic RISC-V code takes the block size from the CPU devicetree
++ * node, but on K3 it ends up as 0, which turns every flush and
++ * invalidate into a no-op and breaks DMA (e.g. Ethernet descriptors
++ * never reach memory). The K3 devicetree gives 64 for all harts.
++ */
++
++#include <cpu_func.h>
++#include <dm.h>
++#include <asm/insn-def.h>
++#include <linux/const.h>
++
++#define K3_CBOM_BLOCK_SIZE	64
++
++#define CBO_INVAL(base)						\
++	INSN_I(OPCODE_MISC_MEM, FUNC3(2), __RD(0),		\
++	       RS1(base), SIMM12(0))
++#define CBO_FLUSH(base)						\
++	INSN_I(OPCODE_MISC_MEM, FUNC3(2), __RD(0),		\
++	       RS1(base), SIMM12(2))
++
++void flush_dcache_range(unsigned long start, unsigned long end)
++{
++	for (start &= ~UL(K3_CBOM_BLOCK_SIZE - 1); start < end;
++	     start += K3_CBOM_BLOCK_SIZE)
++		asm volatile ("add a0, %0, zero\n" CBO_FLUSH(%0) ::
++			      "r"(start) : "memory");
++}
++
++void invalidate_dcache_range(unsigned long start, unsigned long end)
++{
++	for (start &= ~UL(K3_CBOM_BLOCK_SIZE - 1); start < end;
++	     start += K3_CBOM_BLOCK_SIZE)
++		asm volatile ("add a0, %0, zero\n" CBO_INVAL(%0) ::
++			      "r"(start) : "memory");
++}

@@ -1,0 +1,79 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Trevor Gamblin <tgamblin@baylibre.com>
+Date: Tue, 10 Nov 2026 15:14:53 +0000
+Subject: [PATCH] riscv: spacemit: k3: fix up the OS devicetree's memory and
+ reservations
+
+U-Boot boots the kernel with the devicetree from the FIT image, which
+describes 16 GiB of DRAM whatever the board has, and has none of the
+reserved-memory nodes OpenSBI adds. The RISC-V arch_fixup_fdt() fixes
+neither: it copies reserved memory only from U-Boot's own devicetree,
+which has none either. On an 8 GiB K3 Pico-ITX the kernel then hangs
+right after "Starting kernel ...".
+
+Add ft_system_setup() to set the memory node to the DRAM U-Boot uses,
+which comes from the previous stage, and to copy reserved memory from
+the devicetree OpenSBI passed on.
+
+Upstream-Status: Pending
+Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
+---
+ arch/riscv/cpu/k3/dram.c      | 30 ++++++++++++++++++++++++++++++
+ configs/spacemit_k3_defconfig |  1 +
+ 2 files changed, 31 insertions(+)
+
+diff --git a/arch/riscv/cpu/k3/dram.c b/arch/riscv/cpu/k3/dram.c
+index b578f857..923349bb 100644
+--- a/arch/riscv/cpu/k3/dram.c
++++ b/arch/riscv/cpu/k3/dram.c
+@@ -8,7 +8,9 @@
+ #include <init.h>
+ #include <linux/libfdt.h>
+ #include <linux/sizes.h>
++#include <fdt_support.h>
+ #include <asm/global_data.h>
++#include <asm/u-boot-riscv.h>
+ 
+ DECLARE_GLOBAL_DATA_PTR;
+ 
+@@ -58,3 +60,31 @@ int dram_init_banksize(void)
+ 
+ 	return 0;
+ }
++
++/*
++ * The kernel's devicetree (e.g. from a FIT image) describes one memory
++ * configuration of the board, and U-Boot's own devicetree has none of the
++ * reserved-memory nodes OpenSBI adds. Give the kernel the real DRAM size and
++ * OpenSBI's reserved regions, both from the devicetree the previous stage
++ * passed on.
++ */
++int ft_system_setup(void *blob, struct bd_info *bd)
++{
++	u64 start[CONFIG_NR_DRAM_BANKS], size[CONFIG_NR_DRAM_BANKS];
++	int banks = 0;
++	int i, ret;
++
++	for (i = 0; i < CONFIG_NR_DRAM_BANKS; i++) {
++		if (!gd->dram[i].size)
++			continue;
++		start[banks] = gd->dram[i].start;
++		size[banks] = gd->dram[i].size;
++		banks++;
++	}
++
++	ret = fdt_fixup_memory_banks(blob, start, size, banks);
++	if (ret)
++		return ret;
++
++	return riscv_board_reserved_mem_fixup(blob);
++}
+diff --git a/configs/spacemit_k3_defconfig b/configs/spacemit_k3_defconfig
+index 6b8e8032..b9762455 100644
+--- a/configs/spacemit_k3_defconfig
++++ b/configs/spacemit_k3_defconfig
+@@ -74,3 +74,4 @@ CONFIG_FSL_QSPI=y
+ CONFIG_TIMER_EARLY=y
+ CONFIG_UFS=y
+ CONFIG_UFS_SPACEMIT=y
++CONFIG_OF_SYSTEM_SETUP=y

@@ -53,6 +53,9 @@ SRC_URI:k3-mainline = " \
             file://0004-ufs-add-SpacemiT-K3-UFS-host-controller-driver.patch \
             file://0005-riscv-dts-spacemit-k3-add-UFS-host-controller-to-Pic.patch \
             file://0006-configs-spacemit-k3-enable-UFS-support.patch \
+            file://0007-riscv-spacemit-k3-take-the-DRAM-size-from-the-previous-stage.patch \
+            file://0008-riscv-spacemit-k3-flush-the-data-cache-with-a-fixed-block-size.patch \
+            file://0009-riscv-spacemit-k3-fix-up-the-OS-devicetree-memory-and-reservations.patch \
             "
 
 # Upstream U-Boot patches for the Milk-V Duo boards. duos uses the vendor fork,

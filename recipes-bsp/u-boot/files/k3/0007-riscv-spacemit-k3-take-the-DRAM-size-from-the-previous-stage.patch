@@ -1,0 +1,89 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Trevor Gamblin <tgamblin@baylibre.com>
+Date: Mon, 9 Nov 2026 21:11:27 +0000
+Subject: [PATCH] riscv: spacemit: k3: take the DRAM size from the previous
+ stage
+
+The K3 boards come with different amounts of DRAM (the Pico-ITX with 8,
+16 or 32 GiB), but U-Boot's devicetree has one fixed memory node. On a
+board with less DRAM than it describes, U-Boot relocates into memory
+that isn't there: on an 8 GiB K3 Pico-ITX it runs from 0x4fff3c000 and
+Ethernet DMA fails, so dhcp and ping get no replies.
+
+The vendor SPL knows the real size and writes it into the memory node of
+the devicetree it passes on, which OpenSBI hands to U-Boot in a1. Take
+the DRAM base and size from there, and fall back to U-Boot's own
+devicetree when there isn't one.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Upstream-Status: Pending
+
+Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
+---
+ arch/riscv/cpu/k3/dram.c | 43 ++++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 41 insertions(+), 2 deletions(-)
+
+diff --git a/arch/riscv/cpu/k3/dram.c b/arch/riscv/cpu/k3/dram.c
+index e20d35dc..b578f857 100644
+--- a/arch/riscv/cpu/k3/dram.c
++++ b/arch/riscv/cpu/k3/dram.c
+@@ -4,18 +4,57 @@
+  */
+ 
+ #include <fdtdec.h>
++#include <errno.h>
+ #include <init.h>
++#include <linux/libfdt.h>
+ #include <linux/sizes.h>
+ #include <asm/global_data.h>
+ 
+ DECLARE_GLOBAL_DATA_PTR;
+ 
++/*
++ * The SPL knows the real DRAM size and writes it into the memory node of the
++ * devicetree it passes on (through OpenSBI, in a1). U-Boot's own devicetree
++ * only describes one memory configuration of the board, so prefer the one
++ * from the previous stage when there is one.
++ */
++static int firmware_fdt_memory(struct fdt_resource *res)
++{
++	const void *blob = (const void *)gd->arch.firmware_fdt_addr;
++	int node;
++
++	if (!blob || fdt_check_header(blob))
++		return -ENOENT;
++
++	node = fdt_path_offset(blob, "/memory");
++	if (node < 0)
++		return node;
++
++	return fdt_get_resource(blob, node, "reg", 0, res);
++}
++
+ int dram_init(void)
+ {
+-	return fdtdec_setup_mem_size_base();
++	struct fdt_resource res;
++
++	if (firmware_fdt_memory(&res))
++		return fdtdec_setup_mem_size_base();
++
++	gd->ram_base = res.start;
++	gd->ram_size = fdt_resource_size(&res);
++
++	return 0;
+ }
+ 
+ int dram_init_banksize(void)
+ {
+-	return fdtdec_setup_memory_banksize();
++	struct fdt_resource res;
++
++	if (firmware_fdt_memory(&res))
++		return fdtdec_setup_memory_banksize();
++
++	gd->dram[0].start = res.start;
++	gd->dram[0].size = fdt_resource_size(&res);
++
++	return 0;
+ }
