@@ -102,7 +102,7 @@ label yocto
     kernel /{image_name}
     fdt /spacemit/{kver_k3}/{dtb}
     initrd /{initrd_name}
-    append earlycon=sbi console=ttyS0,115200 loglevel=8 root=PARTLABEL=rootfs rootwait rootfstype=ext4 clk_ignore_unused pd_ignore_unused
+    append earlycon=sbi console=ttyS0,115200 loglevel=8 root=PARTLABEL=rootfs rootwait rootfstype=ext4 clk_ignore_unused pd_ignore_unused initcall_debug
 """)
     else:
         # env_k3.txt (generate to match reference image format)
