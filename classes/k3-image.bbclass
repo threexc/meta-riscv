@@ -57,6 +57,13 @@ python do_create_bootfs() {
         with gzip.open(os.path.join(bootfs_dir, vmlinuz_name), 'wb',
     compresslevel=9) as f_out:
             shutil.copyfileobj(f_in, f_out)
+    # Mainline U-Boot's K3 environment has no kernel_comp_addr_r or
+    # kernel_comp_size, so its booti can't decompress vmlinuz: give the
+    # mainline machines' extlinux.conf the uncompressed Image as well.
+    mainline = 'k3-mainline' in d.getVar('MACHINEOVERRIDES').split(':')
+    image_name = f"Image-{kver_k3}"
+    if mainline:
+        shutil.copy2(image_path, os.path.join(bootfs_dir, image_name))
 
     # 3. Initramfs (rename to initrd.img-<version>)
     initrd_name = f"initrd.img-{kver_k3}"
@@ -85,14 +92,14 @@ python do_create_bootfs() {
     # 6. Mainline machines: extlinux.conf, for U-Boot standard boot.
     # root= uses the partition label since wic generates new partition
     # UUIDs on every build.
-    if 'k3-mainline' in d.getVar('MACHINEOVERRIDES').split(':'):
+    if mainline:
         dtb = os.path.basename(d.getVar('KERNEL_DEVICETREE').split()[0])
         extlinux_dir = os.path.join(bootfs_dir, 'extlinux')
         bb.utils.mkdirhier(extlinux_dir)
         with open(os.path.join(extlinux_dir, 'extlinux.conf'), 'w') as f:
             f.write(f"""default yocto
 label yocto
-    kernel /{vmlinuz_name}
+    kernel /{image_name}
     fdt /spacemit/{kver_k3}/{dtb}
     initrd /{initrd_name}
     append earlycon=sbi console=ttyS0,115200 loglevel=8 root=PARTLABEL=rootfs rootwait rootfstype=ext4 clk_ignore_unused pd_ignore_unused
