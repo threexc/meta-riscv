@@ -28,7 +28,7 @@ Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
  create mode 100644 include/hw/misc/spacemit_k3_syscon.h
 
 diff --git a/MAINTAINERS b/MAINTAINERS
-index 5253a6c145..ec6eed5d00 100644
+index 5253a6c14..ec6eed5d0 100644
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -1800,8 +1800,10 @@ Spacemit Machines
@@ -43,7 +43,7 @@ index 5253a6c145..ec6eed5d00 100644
  F: target/riscv/tcg/spacemit_csr.c
  
 diff --git a/hw/misc/meson.build b/hw/misc/meson.build
-index 23265f6035..3a30e260fb 100644
+index 23265f603..3a30e260f 100644
 --- a/hw/misc/meson.build
 +++ b/hw/misc/meson.build
 @@ -163,6 +163,7 @@ specific_ss.add(when: 'CONFIG_MIPS_ITU', if_true: files('mips_itu.c'))
@@ -56,7 +56,7 @@ index 23265f6035..3a30e260fb 100644
  
 diff --git a/hw/misc/spacemit_k3_syscon.c b/hw/misc/spacemit_k3_syscon.c
 new file mode 100644
-index 0000000000..8761fd3a9a
+index 000000000..8761fd3a9
 --- /dev/null
 +++ b/hw/misc/spacemit_k3_syscon.c
 @@ -0,0 +1,338 @@
@@ -399,7 +399,7 @@ index 0000000000..8761fd3a9a
 +};
 +DEFINE_TYPES(spacemit_k3_syscon_types);
 diff --git a/hw/misc/trace-events b/hw/misc/trace-events
-index c9a868b3ef..0154164fba 100644
+index c9a868b3e..0154164fb 100644
 --- a/hw/misc/trace-events
 +++ b/hw/misc/trace-events
 @@ -442,3 +442,11 @@ iommu_testdev_dma_read(uint64_t gva, uint32_t len) "gva=0x%" PRIx64 " len=%u"
@@ -416,7 +416,7 @@ index c9a868b3ef..0154164fba 100644
 +spacemit_k3_cpu_config_write(uint64_t offset, unsigned size, uint64_t value) "offset 0x%04" PRIx64 " size %u value 0x%08" PRIx64
 diff --git a/include/hw/misc/spacemit_k3_syscon.h b/include/hw/misc/spacemit_k3_syscon.h
 new file mode 100644
-index 0000000000..873f2c08e1
+index 000000000..873f2c08e
 --- /dev/null
 +++ b/include/hw/misc/spacemit_k3_syscon.h
 @@ -0,0 +1,80 @@
@@ -500,6 +500,3 @@ index 0000000000..873f2c08e1
 +};
 +
 +#endif /* HW_MISC_SPACEMIT_K3_SYSCON_H */
--- 
-2.39.5
-

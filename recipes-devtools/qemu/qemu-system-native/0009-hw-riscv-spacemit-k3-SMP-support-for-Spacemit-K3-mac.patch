@@ -36,7 +36,7 @@ Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
  4 files changed, 205 insertions(+), 6 deletions(-)
 
 diff --git a/hw/misc/spacemit_k3_syscon.c b/hw/misc/spacemit_k3_syscon.c
-index 6565e08b28..ce4e259768 100644
+index 6565e08b2..ce4e25976 100644
 --- a/hw/misc/spacemit_k3_syscon.c
 +++ b/hw/misc/spacemit_k3_syscon.c
 @@ -19,6 +19,7 @@
@@ -279,7 +279,7 @@ index 6565e08b28..ce4e259768 100644
      {
          .name = TYPE_SPACEMIT_K3_DDRC,
 diff --git a/hw/misc/trace-events b/hw/misc/trace-events
-index 0154164fba..b09ddaafa0 100644
+index 0154164fb..b09ddaafa 100644
 --- a/hw/misc/trace-events
 +++ b/hw/misc/trace-events
 @@ -446,6 +446,8 @@ iommu_testdev_dma_armed(bool armed) "armed=%d"
@@ -292,7 +292,7 @@ index 0154164fba..b09ddaafa0 100644
  spacemit_k3_syscon_mpmu_write(uint64_t offset, unsigned size, uint64_t value) "offset 0x%04" PRIx64 " size %u value 0x%08" PRIx64
  spacemit_k3_cpu_config_read(uint64_t offset, unsigned size, uint64_t value) "offset 0x%04" PRIx64 " size %u value 0x%08" PRIx64
 diff --git a/hw/riscv/spacemit_k3.c b/hw/riscv/spacemit_k3.c
-index 76f3ccd2ac..a8fd3730b8 100644
+index 76f3ccd2a..a8fd3730b 100644
 --- a/hw/riscv/spacemit_k3.c
 +++ b/hw/riscv/spacemit_k3.c
 @@ -37,6 +37,7 @@
@@ -392,7 +392,7 @@ index 76f3ccd2ac..a8fd3730b8 100644
      mc->default_ram_size = 16 * GiB;
      mc->default_cpu_type = TYPE_RISCV_CPU_SPACEMIT_X100;
 diff --git a/include/hw/misc/spacemit_k3_syscon.h b/include/hw/misc/spacemit_k3_syscon.h
-index aa19d4df51..7e831049f7 100644
+index aa19d4df5..7e831049f 100644
 --- a/include/hw/misc/spacemit_k3_syscon.h
 +++ b/include/hw/misc/spacemit_k3_syscon.h
 @@ -19,6 +19,8 @@
@@ -429,6 +429,3 @@ index aa19d4df51..7e831049f7 100644
  };
  
  enum {
--- 
-2.39.5
-

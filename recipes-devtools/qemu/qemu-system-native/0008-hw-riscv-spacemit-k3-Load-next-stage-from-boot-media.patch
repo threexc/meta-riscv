@@ -25,7 +25,7 @@ Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
  3 files changed, 242 insertions(+), 3 deletions(-)
 
 diff --git a/hw/misc/spacemit_k3_syscon.c b/hw/misc/spacemit_k3_syscon.c
-index 8761fd3a9a..6565e08b28 100644
+index 8761fd3a9..6565e08b2 100644
 --- a/hw/misc/spacemit_k3_syscon.c
 +++ b/hw/misc/spacemit_k3_syscon.c
 @@ -30,8 +30,14 @@
@@ -96,7 +96,7 @@ index 8761fd3a9a..6565e08b28 100644
  
  static const Property spacemit_k3_cpu_config_properties[] = {
 diff --git a/hw/riscv/spacemit_k3.c b/hw/riscv/spacemit_k3.c
-index 6525b9d7b3..76f3ccd2ac 100644
+index 6525b9d7b..76f3ccd2a 100644
 --- a/hw/riscv/spacemit_k3.c
 +++ b/hw/riscv/spacemit_k3.c
 @@ -27,11 +27,17 @@
@@ -330,7 +330,7 @@ index 6525b9d7b3..76f3ccd2ac 100644
  
  static void spacemit_k3_machine_init(MachineState *machine)
 diff --git a/include/hw/misc/spacemit_k3_syscon.h b/include/hw/misc/spacemit_k3_syscon.h
-index 873f2c08e1..aa19d4df51 100644
+index 873f2c08e..aa19d4df5 100644
 --- a/include/hw/misc/spacemit_k3_syscon.h
 +++ b/include/hw/misc/spacemit_k3_syscon.h
 @@ -66,6 +66,7 @@ struct SpacemitK3CPUConfigState {
@@ -356,6 +356,3 @@ index 873f2c08e1..aa19d4df51 100644
 +                                        int selected_boot_mode);
 +
  #endif /* HW_MISC_SPACEMIT_K3_SYSCON_H */
--- 
-2.39.5
-

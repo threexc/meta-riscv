@@ -4,7 +4,7 @@
 # 0001-0002: UFS sysbus frontend from QEMU master, needed by the K3 UFS model
 # 0003-0010: the K3 series, v2
 #   (https://lore.kernel.org/qemu-riscv/20261129-spacemit_k3-v2-0-462c078463e9@oss.tenstorrent.com/),
-#   backported to 11.1.3. The functional tests (9/9) are left out.
+#   backported to 11.1.4. The functional tests (9/9) are left out.
 # 0011-0012: UFS fixes that Linux needs on K3
 #   (https://lore.kernel.org/qemu-devel/20261129-ufs_fixes-v1-0-cd67a74b1ae3@oss.tenstorrent.com/)
 # 0013: report two UFS lanes on K3, from the cover letter of the UFS fixes

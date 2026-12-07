@@ -23,7 +23,7 @@ Upstream-Status: Submitted [machine change from the cover letter of
  1 file changed, 1 insertion(+)
 
 diff --git a/hw/ufs/spacemit_k3_ufs.c b/hw/ufs/spacemit_k3_ufs.c
-index 03a631e45f..addca022bb 100644
+index 03a631e45..addca022b 100644
 --- a/hw/ufs/spacemit_k3_ufs.c
 +++ b/hw/ufs/spacemit_k3_ufs.c
 @@ -64,6 +64,7 @@ static void spacemit_k3_ufs_realize(DeviceState *dev, Error **errp)
@@ -34,6 +34,3 @@ index 03a631e45f..addca022bb 100644
      sysbus_realize(ufs_sbd, errp);
      memory_region_add_subregion(&s->container, 0,
                                  sysbus_mmio_get_region(ufs_sbd, 0));
--- 
-2.39.5
-

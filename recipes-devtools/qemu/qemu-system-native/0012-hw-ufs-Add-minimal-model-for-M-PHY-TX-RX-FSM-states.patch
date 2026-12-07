@@ -33,10 +33,10 @@ Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
  3 files changed, 23 insertions(+), 2 deletions(-)
 
 diff --git a/hw/ufs/ufs.c b/hw/ufs/ufs.c
-index afbc8788f3..0eb44c1b52 100644
+index bf4695e12..3e5dada17 100644
 --- a/hw/ufs/ufs.c
 +++ b/hw/ufs/ufs.c
-@@ -354,12 +354,16 @@ static void ufs_process_db(UfsHc *u, uint32_t val)
+@@ -389,12 +389,16 @@ static void ufs_process_db(UfsHc *u, uint32_t val)
  }
  
  /*
@@ -55,7 +55,7 @@ index afbc8788f3..0eb44c1b52 100644
      case UFS_ATTR_PA_AVAILTXDATALANES:
      case UFS_ATTR_PA_AVAILRXDATALANES:
      case UFS_ATTR_PA_CONNECTEDTXDATALANES:
-@@ -390,6 +394,7 @@ static void ufs_process_uiccmd(UfsHc *u, uint32_t val)
+@@ -425,6 +429,7 @@ static void ufs_process_uiccmd(UfsHc *u, uint32_t val)
          u->reg.hcs = FIELD_DP32(u->reg.hcs, HCS, DP, 1);
          u->reg.hcs = FIELD_DP32(u->reg.hcs, HCS, UTRLRDY, 1);
          u->reg.hcs = FIELD_DP32(u->reg.hcs, HCS, UTMRLRDY, 1);
@@ -63,7 +63,7 @@ index afbc8788f3..0eb44c1b52 100644
          u->reg.ucmdarg2 = UFS_UIC_CMD_RESULT_SUCCESS;
          break;
      case UFS_UIC_CMD_DME_GET:
-@@ -417,11 +422,13 @@ static void ufs_process_uiccmd(UfsHc *u, uint32_t val)
+@@ -452,11 +457,13 @@ static void ufs_process_uiccmd(UfsHc *u, uint32_t val)
      case UFS_UIC_CMD_DME_HIBER_ENTER:
          u->reg.is = FIELD_DP32(u->reg.is, IS, UHES, 1);
          u->reg.hcs = FIELD_DP32(u->reg.hcs, HCS, UPMCRS, UFS_PWR_LOCAL);
@@ -77,7 +77,7 @@ index afbc8788f3..0eb44c1b52 100644
          u->reg.ucmdarg2 = UFS_UIC_CMD_RESULT_SUCCESS;
          break;
      default:
-@@ -738,10 +745,12 @@ static void ufs_write_reg(UfsHc *u, hwaddr offset, uint32_t data, unsigned size)
+@@ -773,10 +780,12 @@ static void ufs_write_reg(UfsHc *u, hwaddr offset, uint32_t data, unsigned size)
          if (!FIELD_EX32(u->reg.hce, HCE, HCE) && FIELD_EX32(data, HCE, HCE)) {
              u->reg.hcs = FIELD_DP32(u->reg.hcs, HCS, UCRDY, 1);
              u->reg.hce = FIELD_DP32(u->reg.hce, HCE, HCE, 1);
@@ -90,7 +90,7 @@ index afbc8788f3..0eb44c1b52 100644
          }
          break;
      case A_UTRLBA:
-@@ -2560,6 +2569,7 @@ static void ufs_init_hc(UfsHc *u)
+@@ -2601,6 +2610,7 @@ static void ufs_init_hc(UfsHc *u)
      memset(&u->reg, 0, sizeof(u->reg));
      memset(&u->mcq_reg, 0, sizeof(u->mcq_reg));
      memset(&u->mcq_op_reg, 0, sizeof(u->mcq_op_reg));
@@ -99,10 +99,10 @@ index afbc8788f3..0eb44c1b52 100644
      cap = FIELD_DP32(cap, CAP, RTT, 2);
      cap = FIELD_DP32(cap, CAP, NUTMRS, (u->params.nutmrs - 1));
 diff --git a/hw/ufs/ufs.h b/hw/ufs/ufs.h
-index c7e053c07c..f5c91d5383 100644
+index 9653674a6..dbc982d4a 100644
 --- a/hw/ufs/ufs.h
 +++ b/hw/ufs/ufs.h
-@@ -155,6 +155,7 @@ typedef struct UfsHc {
+@@ -157,6 +157,7 @@ typedef struct UfsHc {
      UfsParams params;
      uint32_t reg_size;
      UfsRequest *req_list;
@@ -111,7 +111,7 @@ index c7e053c07c..f5c91d5383 100644
      UfsLu *lus[UFS_MAX_LUS];
      UfsLu report_wlu;
 diff --git a/include/block/ufs.h b/include/block/ufs.h
-index d19b3c65ef..5c03ab6293 100644
+index d19b3c65e..5c03ab629 100644
 --- a/include/block/ufs.h
 +++ b/include/block/ufs.h
 @@ -640,6 +640,16 @@ enum {
@@ -131,6 +131,3 @@ index d19b3c65ef..5c03ab6293 100644
  /*
   * Request Descriptor Definitions
   */
--- 
-2.39.5
-

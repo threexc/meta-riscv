@@ -30,7 +30,7 @@ Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
  create mode 100644 target/riscv/tcg/spacemit_csr.c
 
 diff --git a/MAINTAINERS b/MAINTAINERS
-index 902db77218..fc1fe930b0 100644
+index 902db7721..fc1fe930b 100644
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -1796,6 +1796,12 @@ F: hw/*/*sifive*.c
@@ -47,7 +47,7 @@ index 902db77218..fc1fe930b0 100644
  M: Joel Stanley <joel@jms.id.au>
  M: Nicholas Piggin <npiggin@gmail.com>
 diff --git a/target/riscv/cpu-qom.h b/target/riscv/cpu-qom.h
-index 1a28f1369c..a901faa739 100644
+index 1a28f1369..a901faa73 100644
 --- a/target/riscv/cpu-qom.h
 +++ b/target/riscv/cpu-qom.h
 @@ -55,6 +55,7 @@
@@ -59,7 +59,7 @@ index 1a28f1369c..a901faa739 100644
  #define TYPE_RISCV_CPU_XIANGSHAN_NANHU  RISCV_CPU_TYPE_NAME("xiangshan-nanhu")
  #define TYPE_RISCV_CPU_XIANGSHAN_KMH    RISCV_CPU_TYPE_NAME("xiangshan-kunminghu")
 diff --git a/target/riscv/cpu.c b/target/riscv/cpu.c
-index b04beee5cb..54c3548eb4 100644
+index b04beee5c..54c3548eb 100644
 --- a/target/riscv/cpu.c
 +++ b/target/riscv/cpu.c
 @@ -3380,6 +3380,94 @@ static const TypeInfo riscv_cpu_type_infos[] = {
@@ -158,7 +158,7 @@ index b04beee5cb..54c3548eb4 100644
          .misa_mxl_max = MXL_RV64,
          .misa_ext = RVG | RVC | RVS | RVU,
 diff --git a/target/riscv/cpu_vendorid.h b/target/riscv/cpu_vendorid.h
-index 751a13aace..885604604d 100644
+index 751a13aac..885604604 100644
 --- a/target/riscv/cpu_vendorid.h
 +++ b/target/riscv/cpu_vendorid.h
 @@ -10,4 +10,8 @@
@@ -171,7 +171,7 @@ index 751a13aace..885604604d 100644
 +
  #endif /*  TARGET_RISCV_CPU_VENDORID_H */
 diff --git a/target/riscv/tcg/csr.h b/target/riscv/tcg/csr.h
-index 53ba3b4a4d..e2515a9e4c 100644
+index 53ba3b4a4..e2515a9e4 100644
 --- a/target/riscv/tcg/csr.h
 +++ b/target/riscv/tcg/csr.h
 @@ -81,6 +81,9 @@ bool riscv_csr_is_vpu(int csrno);
@@ -185,7 +185,7 @@ index 53ba3b4a4d..e2515a9e4c 100644
  extern const RISCVCSR th_csr_list[];
  
 diff --git a/target/riscv/tcg/meson.build b/target/riscv/tcg/meson.build
-index a05ab642f4..1334438d8b 100644
+index a05ab642f..1334438d8 100644
 --- a/target/riscv/tcg/meson.build
 +++ b/target/riscv/tcg/meson.build
 @@ -23,6 +23,7 @@ riscv_system_ss.add(files(
@@ -198,7 +198,7 @@ index a05ab642f4..1334438d8b 100644
  
 diff --git a/target/riscv/tcg/spacemit_csr.c b/target/riscv/tcg/spacemit_csr.c
 new file mode 100644
-index 0000000000..8f7a9b9418
+index 000000000..8f7a9b941
 --- /dev/null
 +++ b/target/riscv/tcg/spacemit_csr.c
 @@ -0,0 +1,82 @@
@@ -284,6 +284,3 @@ index 0000000000..8f7a9b9418
 +      .csr_ops = { "mvmd1", any_x100, read_zero, write_none } },
 +    { }
 +};
--- 
-2.39.5
-

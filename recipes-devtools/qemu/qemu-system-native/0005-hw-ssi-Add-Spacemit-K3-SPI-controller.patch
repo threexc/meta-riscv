@@ -26,7 +26,7 @@ Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
  create mode 100644 include/hw/ssi/spacemit_k3_spi.h
 
 diff --git a/MAINTAINERS b/MAINTAINERS
-index cbc1ab24c8..5253a6c145 100644
+index cbc1ab24c..5253a6c14 100644
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -1800,7 +1800,9 @@ Spacemit Machines
@@ -40,7 +40,7 @@ index cbc1ab24c8..5253a6c145 100644
  
  Tenstorrent Machines
 diff --git a/hw/ssi/meson.build b/hw/ssi/meson.build
-index 6afb1ea200..92222cf99a 100644
+index 6afb1ea20..92222cf99 100644
 --- a/hw/ssi/meson.build
 +++ b/hw/ssi/meson.build
 @@ -13,3 +13,4 @@ system_ss.add(when: 'CONFIG_IMX', if_true: files('imx_spi.c'))
@@ -50,7 +50,7 @@ index 6afb1ea200..92222cf99a 100644
 +system_ss.add(when: 'CONFIG_SPACEMIT', if_true: files('spacemit_k3_spi.c'))
 diff --git a/hw/ssi/spacemit_k3_spi.c b/hw/ssi/spacemit_k3_spi.c
 new file mode 100644
-index 0000000000..0863f4656c
+index 000000000..0863f4656
 --- /dev/null
 +++ b/hw/ssi/spacemit_k3_spi.c
 @@ -0,0 +1,309 @@
@@ -364,7 +364,7 @@ index 0000000000..0863f4656c
 +};
 +DEFINE_TYPES(spacemit_k3_spi_types)
 diff --git a/hw/ssi/trace-events b/hw/ssi/trace-events
-index b9d8648297..01ec9326f7 100644
+index b9d864829..01ec9326f 100644
 --- a/hw/ssi/trace-events
 +++ b/hw/ssi/trace-events
 @@ -62,3 +62,8 @@ allwinner_a10_spi_tx(uint8_t byte) "write 0x%02x"
@@ -378,7 +378,7 @@ index b9d8648297..01ec9326f7 100644
 +spacemit_k3_spi_ahb_read(uint64_t offset, uint32_t size, uint64_t data) "offset 0x%" PRIx64 " size %u: data 0x%" PRIx64
 diff --git a/include/hw/ssi/spacemit_k3_spi.h b/include/hw/ssi/spacemit_k3_spi.h
 new file mode 100644
-index 0000000000..fd628ed089
+index 000000000..fd628ed08
 --- /dev/null
 +++ b/include/hw/ssi/spacemit_k3_spi.h
 @@ -0,0 +1,55 @@
@@ -437,6 +437,3 @@ index 0000000000..fd628ed089
 +};
 +
 +#endif /* HW_SSI_SPACEMIT_K3_SPI_H */
--- 
-2.39.5
-

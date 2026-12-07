@@ -27,7 +27,7 @@ Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
  create mode 100644 hw/ufs/ufs-sysbus.h
 
 diff --git a/hw/ufs/Kconfig b/hw/ufs/Kconfig
-index 47e28a30ea..0e40f08a41 100644
+index 47e28a30e..0e40f08a4 100644
 --- a/hw/ufs/Kconfig
 +++ b/hw/ufs/Kconfig
 @@ -7,3 +7,7 @@ config UFS_PCI
@@ -39,7 +39,7 @@ index 47e28a30ea..0e40f08a41 100644
 +    bool
 +    select UFS
 diff --git a/hw/ufs/meson.build b/hw/ufs/meson.build
-index 880fc52c05..a84627b96a 100644
+index 880fc52c0..a84627b96 100644
 --- a/hw/ufs/meson.build
 +++ b/hw/ufs/meson.build
 @@ -1,2 +1,3 @@
@@ -48,7 +48,7 @@ index 880fc52c05..a84627b96a 100644
 +system_ss.add(when: 'CONFIG_UFS_SYSBUS', if_true: files('ufs-sysbus.c'))
 diff --git a/hw/ufs/ufs-sysbus.c b/hw/ufs/ufs-sysbus.c
 new file mode 100644
-index 0000000000..84de2e95ac
+index 000000000..84de2e95a
 --- /dev/null
 +++ b/hw/ufs/ufs-sysbus.c
 @@ -0,0 +1,80 @@
@@ -134,7 +134,7 @@ index 0000000000..84de2e95ac
 +type_init(ufs_sysbus_register_types)
 diff --git a/hw/ufs/ufs-sysbus.h b/hw/ufs/ufs-sysbus.h
 new file mode 100644
-index 0000000000..71b6787d3a
+index 000000000..71b6787d3
 --- /dev/null
 +++ b/hw/ufs/ufs-sysbus.h
 @@ -0,0 +1,22 @@

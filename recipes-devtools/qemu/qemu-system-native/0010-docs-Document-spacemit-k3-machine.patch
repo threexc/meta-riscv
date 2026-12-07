@@ -20,7 +20,7 @@ Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
  create mode 100644 docs/system/riscv/spacemit_k3.rst
 
 diff --git a/MAINTAINERS b/MAINTAINERS
-index 4590bec431..4d67581a00 100644
+index 4590bec43..4d67581a0 100644
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -1800,6 +1800,7 @@ Spacemit Machines
@@ -33,7 +33,7 @@ index 4590bec431..4d67581a00 100644
  F: hw/ssi/spacemit_*.c
 diff --git a/docs/system/riscv/spacemit_k3.rst b/docs/system/riscv/spacemit_k3.rst
 new file mode 100644
-index 0000000000..3ea7d4a810
+index 000000000..3ea7d4a81
 --- /dev/null
 +++ b/docs/system/riscv/spacemit_k3.rst
 @@ -0,0 +1,283 @@
@@ -321,7 +321,7 @@ index 0000000000..3ea7d4a810
 +	.
 +	[    0.000000] Booting Linux on hartid 0
 diff --git a/docs/system/target-riscv.rst b/docs/system/target-riscv.rst
-index 2639866a3e..1f261f6926 100644
+index 2639866a3..1f261f692 100644
 --- a/docs/system/target-riscv.rst
 +++ b/docs/system/target-riscv.rst
 @@ -72,6 +72,7 @@ undocumented; you can get a complete list by running
@@ -332,6 +332,3 @@ index 2639866a3e..1f261f6926 100644
     riscv/tt_atlantis
     riscv/virt
     riscv/xiangshan-kunminghu
--- 
-2.39.5
-

@@ -35,7 +35,7 @@ Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
  4 files changed, 15 insertions(+), 5 deletions(-)
 
 diff --git a/hw/ufs/ufs-pci.c b/hw/ufs/ufs-pci.c
-index 8abd7d98e3..8c05902c22 100644
+index 8abd7d98e..8c05902c2 100644
 --- a/hw/ufs/ufs-pci.c
 +++ b/hw/ufs/ufs-pci.c
 @@ -72,6 +72,7 @@ static const Property ufs_pci_props[] = {
@@ -47,7 +47,7 @@ index 8abd7d98e3..8c05902c22 100644
  
  static const VMStateDescription ufs_pci_vmstate = {
 diff --git a/hw/ufs/ufs-sysbus.c b/hw/ufs/ufs-sysbus.c
-index 84de2e95ac..277fd1e89d 100644
+index 84de2e95a..277fd1e89 100644
 --- a/hw/ufs/ufs-sysbus.c
 +++ b/hw/ufs/ufs-sysbus.c
 @@ -45,6 +45,7 @@ static const Property ufs_sysbus_props[] = {
@@ -59,7 +59,7 @@ index 84de2e95ac..277fd1e89d 100644
  
  static const VMStateDescription ufs_sysbus_vmstate = {
 diff --git a/hw/ufs/ufs.c b/hw/ufs/ufs.c
-index 160a4ac4f3..afbc8788f3 100644
+index eec1609b3..bf4695e12 100644
 --- a/hw/ufs/ufs.c
 +++ b/hw/ufs/ufs.c
 @@ -25,6 +25,7 @@
@@ -70,7 +70,7 @@ index 160a4ac4f3..afbc8788f3 100644
  
  /* Each value represents the temperature in celsius as (value - 80) */
  #define UFS_TEMPERATURE 120
-@@ -353,17 +354,17 @@ static void ufs_process_db(UfsHc *u, uint32_t val)
+@@ -388,17 +389,17 @@ static void ufs_process_db(UfsHc *u, uint32_t val)
  }
  
  /*
@@ -92,7 +92,7 @@ index 160a4ac4f3..afbc8788f3 100644
      case UFS_ATTR_PA_MAXRXHSGEAR:
      case UFS_ATTR_PA_MAXRXPWMGEAR:
          return 4;
-@@ -394,7 +395,7 @@ static void ufs_process_uiccmd(UfsHc *u, uint32_t val)
+@@ -429,7 +430,7 @@ static void ufs_process_uiccmd(UfsHc *u, uint32_t val)
      case UFS_UIC_CMD_DME_GET:
      case UFS_UIC_CMD_DME_PEER_GET:
          attr_id = (u->reg.ucmdarg1 >> 16) & 0xFFFF;
@@ -101,7 +101,7 @@ index 160a4ac4f3..afbc8788f3 100644
          u->reg.ucmdarg2 = UFS_UIC_CMD_RESULT_SUCCESS;
          break;
      case UFS_UIC_CMD_DME_SET:
-@@ -2474,6 +2475,12 @@ static bool ufs_check_constraints(UfsHc *u, Error **errp)
+@@ -2515,6 +2516,12 @@ static bool ufs_check_constraints(UfsHc *u, Error **errp)
          return false;
      }
  
@@ -115,10 +115,10 @@ index 160a4ac4f3..afbc8788f3 100644
  }
  
 diff --git a/hw/ufs/ufs.h b/hw/ufs/ufs.h
-index aa8361d93d..c7e053c07c 100644
+index b43d58d3b..9653674a6 100644
 --- a/hw/ufs/ufs.h
 +++ b/hw/ufs/ufs.h
-@@ -96,6 +96,7 @@ typedef struct UfsParams {
+@@ -98,6 +98,7 @@ typedef struct UfsParams {
      uint8_t mcq_maxq; /* MCQ Maximum number of Queues */
      uint32_t wb_max_size; /* WB Maximum allocation units */
      uint32_t wb_min_size; /* WB Minimum allocation units */
@@ -126,6 +126,3 @@ index aa8361d93d..c7e053c07c 100644
  } UfsParams;
  
  /*
--- 
-2.39.5
-
