@@ -28,6 +28,14 @@ SRC_URI:append:k1 = " \
         file://misc.cfg \
         file://k1-i2c.cfg \
         file://no-vector-unaligned-probe.cfg \
+        file://0001-mmc-sdhci-of-k1-No-pinctrl-state-switching.patch \
+        file://0002-mmc-sdhci-of-k1-Handle-clock-probe-deferral.patch \
+        file://0003-mmc-sdhci-of-k1-Drop-duplicated-voltage-settings.patch \
+        file://0004-mmc-sdhci-of-k1-Improve-power-control.patch \
+        file://0005-mmc-sdhci-of-k1-Configure-PHY-mode.patch \
+        file://0006-mmc-sdhci-of-k1-Use-finest-delay-granularity-for-RX-.patch \
+        file://0007-mmc-sdhci-of-k1-Improve-RX-tuning-window.patch \
+        file://0008-mmc-sdhci-of-k1-Implement-SD-clock-gating-for-voltag.patch \
 "
 
 SRC_URI:append:k3 = " \
@@ -46,6 +54,14 @@ SRC_URI:append:k3 = " \
         file://0022-riscv-dts-spacemit-Add-CTF2301-on-K3-CoM260.patch \
         file://0023-riscv-dts-spacemit-k3-add-temperature-sensor-node.patch \
         file://0024-riscv-dts-spacemit-k3-com260-ifx-add-fan-control.patch \
+        file://0001-mmc-sdhci-of-k1-No-pinctrl-state-switching.patch \
+        file://0002-mmc-sdhci-of-k1-Handle-clock-probe-deferral.patch \
+        file://0003-mmc-sdhci-of-k1-Drop-duplicated-voltage-settings.patch \
+        file://0004-mmc-sdhci-of-k1-Improve-power-control.patch \
+        file://0005-mmc-sdhci-of-k1-Configure-PHY-mode.patch \
+        file://0006-mmc-sdhci-of-k1-Use-finest-delay-granularity-for-RX-.patch \
+        file://0007-mmc-sdhci-of-k1-Improve-RX-tuning-window.patch \
+        file://0008-mmc-sdhci-of-k1-Implement-SD-clock-gating-for-voltag.patch \
         file://k3.cfg \
 "
 
